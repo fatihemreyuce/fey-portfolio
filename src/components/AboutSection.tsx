@@ -75,7 +75,7 @@ const ORBIT_ICON_POSITIONS: { top: string; left: string }[] = [
 
 function ProfileCard3D() {
   const { locale } = useI18n();
-  const isEn = locale === "en";
+  const isEn = locale !== "tr";
   const cardRef  = useRef<HTMLDivElement>(null);
   const [tilt,   setTilt]    = useState({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
@@ -369,7 +369,7 @@ function SkillBadge({ name, icon: Icon, hexColor }: Tech) {
 
 export function AboutSection() {
   const { dict, locale } = useI18n();
-  const isEn             = locale === "en";
+  const isEn             = locale !== "tr";
   const ref              = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -519,7 +519,7 @@ export function AboutSection() {
                   key={s.label}
                   {...s}
                   label={
-                    locale === "en"
+                    locale !== "tr"
                       ? s.label === "Proje"
                         ? "Projects"
                         : s.label === "Platform"

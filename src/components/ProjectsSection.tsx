@@ -45,7 +45,17 @@ const STATUS_MAP = {
   },
 } as const;
 
-const PROJECT_EN: Record<string, { title: string; shortDesc: string; category: "Frontend" | "Backend" | "Fullstack" }> = {
+export const PROJECT_EN: Record<string, { title: string; shortDesc: string; category: "Frontend" | "Backend" | "Fullstack" }> = {
+  patchway: {
+    title: "Patchway",
+    shortDesc: "An open-source IDE that makes the work of terminal AI coding agents visible, reviewable and reversible.",
+    category: "Fullstack",
+  },
+  rovita: {
+    title: "Rovita",
+    shortDesc: "An AI-assisted platform for writing CVs in Turkish and English.",
+    category: "Fullstack",
+  },
   tahminmetre: {
     title: "Öngörü",
     shortDesc: "A social, gamified mobile experience for making predictions about current topics.",
@@ -126,7 +136,7 @@ function ProjectCard({ project, index, locale }: { project: Project; index: numb
   }, []);
 
   const status  = STATUS_MAP[project.status];
-  const localized = locale === "en" ? PROJECT_EN[project.id] : undefined;
+  const localized = locale !== "tr" ? PROJECT_EN[project.id] : undefined;
   const Icon    = project.icon;
   const StatusIcon = status.icon;
   const liveLinks = project.liveUrls ?? (project.liveUrl ? [project.liveUrl] : []);
@@ -209,14 +219,14 @@ function ProjectCard({ project, index, locale }: { project: Project; index: numb
             </span>
             {project.visibility === "private" && (
               <span className="rounded-lg border border-amber-400/40 bg-amber-100/90 px-2 py-1 text-[10px] font-bold text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300">
-                {locale === "en" ? "Private project" : "Özel proje"}
+                {locale !== "tr" ? "Private project" : "Özel proje"}
               </span>
             )}
           </div>
 
           <div className={cn("flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border", status.color)}>
             <StatusIcon className="w-3 h-3" />
-            {locale === "en"
+            {locale !== "tr"
               ? project.status === "live"
                 ? "Live"
                 : project.status === "completed"
@@ -294,7 +304,7 @@ function ProjectCard({ project, index, locale }: { project: Project; index: numb
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-100 bg-zinc-50/80 text-zinc-600 shadow-sm transition-all duration-200 hover:border-zinc-200 hover:bg-zinc-100/80 hover:text-zinc-900 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:hover:text-white"
-              aria-label={`${project.title} ${locale === "en" ? "live demo" : "canlı demo"}`}
+              aria-label={`${project.title} ${locale !== "tr" ? "live demo" : "canlı demo"}`}
             >
               <ExternalLink className="h-4 w-4" />
             </a>
@@ -307,7 +317,7 @@ function ProjectCard({ project, index, locale }: { project: Project; index: numb
           className="group/btn flex items-center gap-1.5 rounded-xl border border-zinc-100 bg-zinc-50/80 px-4 py-2 text-xs font-semibold text-zinc-700 shadow-sm transition-all duration-200 hover:border-zinc-200 hover:bg-zinc-100/80 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:hover:text-white"
           onClick={(e) => e.stopPropagation()}
         >
-          {locale === "en" ? "Details" : "Detaylar"}
+          {locale !== "tr" ? "Details" : "Detaylar"}
           <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform duration-200" />
         </Link>
       </div>
@@ -344,7 +354,7 @@ export function ProjectsSection() {
     return () => obs.disconnect();
   }, []);
 
-  const allProjects = locale === "en"
+  const allProjects = locale !== "tr"
     ? projects.map((p) => ({ ...p, ...(PROJECT_EN[p.id] ?? {}) }))
     : projects;
 
@@ -428,7 +438,7 @@ export function ProjectsSection() {
                   <span className="absolute inset-0 rounded-lg border border-zinc-300 bg-white dark:border-white/10 dark:bg-white/[0.08]" />
                 )}
                 <span className="relative">
-                  {locale === "en" ? (cat === "Tümü" ? "All" : cat) : cat}
+                  {locale !== "tr" ? (cat === "Tümü" ? "All" : cat) : cat}
                 </span>
               </button>
             ))}
@@ -447,7 +457,7 @@ export function ProjectsSection() {
                 transition: `opacity 0.55s ease ${0.15 + i * 0.08}s, transform 0.55s ease ${0.15 + i * 0.08}s`,
               }}
             >
-              <ProjectCard project={project} index={i} locale={locale} />
+              <ProjectCard project={project} index={i} locale={locale === "tr" ? "tr" : "en"} />
             </div>
           ))}
         </div>
@@ -470,7 +480,7 @@ export function ProjectsSection() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-violet-600 underline decoration-violet-200 underline-offset-4 transition-all duration-200 hover:text-violet-800 hover:decoration-violet-400 dark:text-zinc-300 dark:decoration-white/20 dark:hover:text-white dark:hover:decoration-white/60"
               >
-                {locale === "en" ? "on GitHub" : "GitHub'da"}
+                {locale !== "tr" ? "on GitHub" : "GitHub'da"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </span>

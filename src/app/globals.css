@@ -154,3 +154,92 @@ html.light .project-tech-pill--force-dark {
   color: #27272a !important;
   -webkit-text-fill-color: #27272a;
 }
+
+/* Hero giriş animasyonu */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0px); }
+}
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
+}
+
+/* Başlık: harf harf etkileşim */
+.hero-char {
+  display: inline-block;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), color 1s ease;
+}
+.hero-char:hover {
+  transform: translateY(-0.1em) scale(1.07);
+  color: var(--c);
+  transition-duration: 0.12s, 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-char:hover { transform: none; }
+}
+
+/* CTA butonu: içindeki daire hover'da butonu doldurur */
+.hero-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent);
+  padding: 0.375rem 0.375rem 0.375rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--foreground);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.3s ease 0.08s, border-color 0.3s ease;
+}
+.hero-cta:hover { color: var(--background); border-color: var(--foreground); }
+.hero-cta:active { transform: scale(0.97) !important; }
+.hero-cta-fill {
+  position: absolute;
+  right: 0.375rem;
+  top: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: -1.25rem;
+  border-radius: 9999px;
+  background: var(--foreground);
+  transition: transform 0.65s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.hero-cta:hover .hero-cta-fill { transform: scale(14); }
+.hero-cta-label { position: relative; z-index: 1; }
+.hero-cta-circle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  color: var(--background);
+  font-size: 1.05rem;
+  transform: rotate(-45deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-cta:hover .hero-cta-circle { transform: rotate(0deg) translateX(2px); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-fill, .hero-cta-circle { transition: none; }
+}
+
+/* Görünür olana kadar giriş animasyonunu beklet */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-wait .hero-rise { animation: none; opacity: 0; }
+}
+
+/* İmleç: Tailwind v4 düğmelerde imleci değiştirmiyor; tıklanabilen her şeyde el imleci görünsün. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+}

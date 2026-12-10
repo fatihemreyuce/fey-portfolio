@@ -281,7 +281,7 @@ export function ExperienceSection() {
     return () => observers.forEach((o) => o.disconnect());
   }, [filter]);
 
-  const localizedItems = locale === "en"
+  const localizedItems = locale !== "tr"
     ? items.map((i) => ({ ...i, ...EN_BY_ID[i.id] }))
     : items;
   const filtered = filter === "all" ? localizedItems : localizedItems.filter((i) => i.type === filter);
@@ -320,18 +320,18 @@ export function ExperienceSection() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-violet-500/20 bg-violet-500/10">
             <Layers className="w-3.5 h-3.5 text-violet-400" />
             <span className="text-xs font-semibold text-violet-400 tracking-[0.18em] uppercase">
-              {locale === "en" ? "Experience & Education" : "Deneyim & Eğitim"}
+              {locale !== "tr" ? "Experience & Education" : "Deneyim & Eğitim"}
             </span>
           </div>
           <h2 className="text-4xl sm:text-[2.75rem] font-bold leading-[1.15] tracking-tight">
-            <span className="text-zinc-900 dark:text-white">{locale === "en" ? "My Journey and" : "Yolculuğum ve"}</span>
+            <span className="text-zinc-900 dark:text-white">{locale !== "tr" ? "My Journey and" : "Yolculuğum ve"}</span>
             <br />
             <AnimatedGradientText className="text-4xl sm:text-[2.75rem] font-bold">
-              {locale === "en" ? "Growth Story" : "Büyüme Hikayem"}
+              {locale !== "tr" ? "Growth Story" : "Büyüme Hikayem"}
             </AnimatedGradientText>
           </h2>
           <p className="text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            {locale === "en"
+            {locale !== "tr"
               ? "The milestones, experiences, and education that shaped my software journey."
               : "Yazılım kariyerimde attığım adımlar, çalıştığım yerler ve aldığım eğitimler."}
           </p>
@@ -361,7 +361,7 @@ export function ExperienceSection() {
                   <span className="absolute inset-0 rounded-lg border border-zinc-300 bg-white dark:border-white/10 dark:bg-white/8" />
                 )}
                 <span className="relative">
-                  {locale === "en"
+                  {locale !== "tr"
                     ? value === "all"
                       ? "All"
                       : value === "experience"
@@ -399,7 +399,7 @@ export function ExperienceSection() {
                         item={item}
                         visible={!!cardVis[item.id]}
                         side="left"
-                        currentLabel={locale === "en" ? "Current" : "Güncel"}
+                        currentLabel={locale !== "tr" ? "Current" : "Güncel"}
                       />
                     )}
                   </div>
@@ -429,7 +429,7 @@ export function ExperienceSection() {
                         item={item}
                         visible={!!cardVis[item.id]}
                         side="right"
-                        currentLabel={locale === "en" ? "Current" : "Güncel"}
+                        currentLabel={locale !== "tr" ? "Current" : "Güncel"}
                       />
                     )}
                   </div>
@@ -447,7 +447,7 @@ export function ExperienceSection() {
                       item={item}
                       visible={!!cardVis[item.id]}
                       side="right"
-                      currentLabel={locale === "en" ? "Current" : "Güncel"}
+                      currentLabel={locale !== "tr" ? "Current" : "Güncel"}
                     />
                   </div>
                 </div>

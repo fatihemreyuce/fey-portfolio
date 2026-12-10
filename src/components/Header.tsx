@@ -1,289 +1,322 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, X, Code2, ChevronRight } from "lucide-react";
-import { BrandSocialIconLink } from "@/components/BrandSocialIconLink";
-import { brandSocialLinksHeader } from "@/data/brand-social-links";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { AnimatedGradientText } from "@/components/magicui/animated-gradient-text";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useI18n } from "@/components/I18nProvider";
+import { projects } from "@/data/projects";
+import { LocaleSwitch } from "@/components/LocaleSwitch";
+import { PROJECT_EN } from "@/components/ProjectsSection";
+import { projectDesc } from "@/data/project-translations";
 import { withLocale } from "@/i18n/withLocale";
 
-const navLinks = [
-  { key: "about", href: "/#about" },
-  { key: "experience", href: "/#experience" },
-  { key: "projects", href: "/#projects" },
-  { key: "skills", href: "/#skills" },
-  { key: "hobbies", href: "/#hobbies" },
-  { key: "contact", href: "/#contact" },
-];
+const plainLinks = [
+  { key: "about", id: "about" },
+  { key: "contact", id: "contact" },
+] as const;
 
-function getNavLabel(
-  key: (typeof navLinks)[number]["key"],
-  locale: "tr" | "en",
-) {
-  const labels: Record<
-    (typeof navLinks)[number]["key"],
-    { tr: string; en: string }
-  > = {
-    about: { tr: "Hakkımda", en: "About" },
-    experience: { tr: "Deneyim", en: "Experience" },
-    projects: { tr: "Projeler", en: "Projects" },
-    skills: { tr: "Beceriler", en: "Skills" },
-    hobbies: { tr: "Hobiler", en: "Hobbies" },
-    contact: { tr: "İletişim", en: "Contact" },
-  };
-  return labels[key][locale];
-}
-
-function getCtaLabel(
-  locale: "tr" | "en",
-  dict: ReturnType<typeof useI18n>["dict"],
-) {
-  return (
-    dict.header.contactCta?.trim() ||
-    (locale === "en" ? "Contact Me" : "İletişime Geç")
-  );
-}
+const menuProjects = projects.slice(0, 6);
 
 export function Header() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { locale, setLocale, dict } = useI18n();
+  const { locale, dict } = useI18n();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const [hoveredId, setHoveredId] = useState(menuProjects[0].id);
+  const projectsRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const switchLocale = (next: "tr" | "en") => {
-    if (next === locale) return;
-    setLocale(next);
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("lang", next);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    router.refresh();
+  const openProjects = () => {
+    clearTimeout(closeTimer.current);
+    setIsProjectsOpen(true);
+  };
+  const closeProjectsSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setIsProjectsOpen(false), 300);
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-
-      const sections = navLinks.map((l) => l.href.replace("/#", ""));
-      for (const section of sections.reverse()) {
-        const el = document.getElementById(section);
-        if (el && window.scrollY >= el.offsetTop - 120) {
-          setActiveSection(section);
-          break;
-        }
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 8);
+      if (Math.abs(y - lastY) > 6) {
+        setIsHidden(y > lastY && y > 160);
+        if (y > lastY) setIsProjectsOpen(false);
+        lastY = y;
       }
     };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    for (const id of ["projects", "about", "contact"]) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  // Dropdown: outside click + Escape
+  useEffect(() => {
+    if (!isProjectsOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!projectsRef.current?.contains(e.target as Node)) setIsProjectsOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsProjectsOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isProjectsOpen]);
+
+  // Mobile menu: lock scroll + Escape
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMenuOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isMenuOpen]);
+
+  const linkClass = (active: boolean) =>
+    cn(
+      "text-[15px] font-medium transition-colors hover:text-foreground",
+      active ? "text-foreground" : "text-foreground/70",
+    );
 
   return (
     <>
       <header
         className={cn(
-          "fixed left-0 right-0 top-0 z-40 transition-all duration-300",
-          isScrolled
-            ? "border-b border-zinc-200/80 bg-white/88 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/80 dark:shadow-[0_12px_30px_rgba(0,0,0,0.35)]"
-            : "bg-transparent",
+          "fixed inset-x-0 top-0 z-40 transition-[transform,background-color,border-color] duration-300",
+          "border-b",
+          "border-foreground/15 bg-background/85 backdrop-blur-md",
+          isScrolled && "shadow-[0_8px_24px_-16px_rgba(0,0,0,0.35)]",
+          isHidden && !isMenuOpen && !isProjectsOpen && "-translate-y-full",
         )}
       >
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 min-w-0 items-center justify-between gap-3">
-            <Link
-              href={withLocale("/", locale)}
-              className="group flex min-w-0 shrink-0 items-center gap-3"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-blue-600 shadow-sm transition-all duration-200 group-hover:border-blue-300 group-hover:bg-blue-50 dark:border-white/10 dark:bg-white/5 dark:text-blue-400 dark:group-hover:border-blue-500/40 dark:group-hover:bg-blue-500/10">
-                <Code2 className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 leading-none">
-                <AnimatedGradientText className="truncate text-sm font-bold tracking-tight">
-                  Fatih Emre Yüce
-                </AnimatedGradientText>
-                <span className="hidden pt-0.5 text-[9px] uppercase tracking-[0.2em] text-zinc-500 xl:block">
-                  Full-Stack Developer
-                </span>
-              </div>
-            </Link>
+        <div className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-5 sm:px-8">
+          <Link
+            href={withLocale("/", locale)}
+            onClick={() => setIsMenuOpen(false)}
+            className="justify-self-start text-base font-semibold tracking-tight text-foreground"
+          >
+            Fatih Emre Yüce
+          </Link>
 
-            <nav className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
-              <div className="flex items-center rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-sm dark:border-white/10 dark:bg-white/5">
-                {navLinks.map((link) => {
-                  const sectionId = link.href.replace("/#", "");
-                  const isActive = activeSection === sectionId;
-                  return (
-                    <Link
-                      key={link.href}
-                      href={withLocale(link.href, locale)}
-                      className={cn(
-                        "relative whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 xl:px-3.5",
-                        isActive
-                          ? "bg-linear-to-r from-zinc-700 to-zinc-800 !text-white shadow-[0_2px_8px_rgba(24,24,27,0.2)] dark:from-white dark:to-zinc-100 dark:!text-zinc-900"
-                          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100",
-                      )}
-                    >
-                      {getNavLabel(link.key, locale)}
-                    </Link>
-                  );
-                })}
-              </div>
-            </nav>
-
-            <div className="hidden shrink-0 items-center gap-2 lg:flex">
-              <div className="hidden items-center gap-1 xl:flex">
-                {brandSocialLinksHeader.map((link) => (
-                  <BrandSocialIconLink
-                    key={link.label}
-                    link={link}
-                    variant="headerDesktop"
-                  />
-                ))}
-              </div>
-
-              <div className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white p-0.5 shadow-sm dark:border-white/10 dark:bg-white/5">
-                <button
-                  type="button"
-                  onClick={() => switchLocale("tr")}
-                  className={cn(
-                    "inline-flex h-6 min-w-8 items-center justify-center rounded-lg px-2 text-[11px] font-semibold leading-none transition-all",
-                    locale === "tr"
-                      ? "bg-zinc-800/90 !text-white dark:bg-white dark:!text-zinc-900"
-                      : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
-                  )}
-                  aria-label={dict.common.language}
-                >
-                  {dict.common.tr}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchLocale("en")}
-                  className={cn(
-                    "inline-flex h-6 min-w-8 items-center justify-center rounded-lg px-2 text-[11px] font-semibold leading-none transition-all",
-                    locale === "en"
-                      ? "bg-zinc-800/90 !text-white dark:bg-white dark:!text-zinc-900"
-                      : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
-                  )}
-                  aria-label={dict.common.language}
-                >
-                  {dict.common.en}
-                </button>
-              </div>
-
-              <ThemeToggle />
-
-              <Button
-                asChild
-                className="hidden h-9 rounded-xl border-0 bg-linear-to-r from-blue-600 to-emerald-600 px-4 text-sm font-semibold text-white! shadow-[0_8px_20px_rgba(16,185,129,0.25)] transition-all duration-200 hover:scale-[1.01] hover:brightness-110 xl:inline-flex"
+          <nav aria-label="Main" className="col-start-2 hidden items-center gap-8 md:flex">
+              <div
+                ref={projectsRef}
+                onMouseEnter={openProjects}
+                onMouseLeave={closeProjectsSoon}
               >
-                <a
-                  href={withLocale("/#contact", locale)}
-                  className="inline-flex items-center gap-1.5 text-white"
+                <button
+                  type="button"
+                  aria-expanded={isProjectsOpen}
+                  aria-controls="projects-menu"
+                  onClick={() => setIsProjectsOpen((v) => !v)}
+                  className={cn(linkClass(activeSection === "projects" || isProjectsOpen), "-mx-5 flex items-center gap-1.5 px-5 py-4")}
                 >
-                  {getCtaLabel(locale, dict)}
-                  <ChevronRight className="h-4 w-4" />
-                </a>
-              </Button>
-            </div>
+                  {dict.header.projects}
+                  <ChevronDown
+                    aria-hidden
+                    strokeWidth={2}
+                    className={cn("size-3.5 transition-transform duration-200", isProjectsOpen && "rotate-180")}
+                  />
+                </button>
 
+                <div
+                  id="projects-menu"
+                  inert={!isProjectsOpen}
+                  className={cn(
+                    "absolute inset-x-0 top-[3.75rem] mx-auto w-[42rem] max-w-[calc(100vw-2.5rem)] pt-3 transition-[opacity,translate] duration-150",
+                    isProjectsOpen ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0",
+                  )}
+                >
+                  <div className="grid grid-cols-[15rem_1fr] border border-foreground/10 bg-background">
+                    <div className="flex flex-col border-r border-foreground/10 p-1.5">
+                      <ul>
+                        {menuProjects.map((p) => (
+                          <li key={p.id}>
+                            <Link
+                              href={withLocale(`/projects/${p.id}`, locale)}
+                              onClick={() => setIsProjectsOpen(false)}
+                              onMouseEnter={() => setHoveredId(p.id)}
+                              onFocus={() => setHoveredId(p.id)}
+                              className={cn(
+                                "flex items-baseline justify-between gap-4 px-3 py-2.5 text-sm transition-colors",
+                                hoveredId === p.id ? "bg-foreground/5 text-foreground" : "text-foreground/60",
+                              )}
+                            >
+                              <span>{p.title}</span>
+                              <span className="text-xs tabular-nums text-foreground/35">{p.year}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        href={withLocale("/projects", locale)}
+                        onClick={() => setIsProjectsOpen(false)}
+                        className="mt-auto flex items-center justify-between border-t border-foreground/10 px-3 pb-2 pt-3 text-sm text-foreground transition-colors hover:text-foreground/60"
+                      >
+                        {dict.header.allProjects}
+                        <ArrowRight aria-hidden className="size-4" />
+                      </Link>
+                    </div>
+
+                    <div className="relative min-h-[23rem] p-4">
+                      {menuProjects.map((p) => (
+                        <div
+                          key={p.id}
+                          aria-hidden={hoveredId !== p.id}
+                          className={cn(
+                            "absolute inset-4 flex flex-col gap-3 transition-opacity duration-200",
+                            hoveredId === p.id ? "opacity-100" : "pointer-events-none opacity-0",
+                          )}
+                        >
+                          {p.preview ? (
+                            <div className="relative aspect-[16/10] w-full overflow-hidden border border-foreground/10">
+                              <Image src={p.preview.src} alt={p.preview.alt} fill sizes="400px" className="object-cover object-top" />
+                              {p.preview.mockup && (
+                                <span className="absolute bottom-2 right-2 bg-background/80 px-2 py-0.5 text-[10px] text-foreground/60 backdrop-blur-sm">
+                                  {dict.header.designPreview}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="flex aspect-[16/10] w-full items-end border border-dashed border-foreground/15 p-4">
+                              <span className="text-2xl font-medium tracking-tight text-foreground/80">{p.title}</span>
+                            </div>
+                          )}
+                          <p className="line-clamp-2 text-sm text-foreground/60">{projectDesc[locale]?.[p.id] ?? (locale !== "tr" ? PROJECT_EN[p.id]?.shortDesc : undefined) ?? p.shortDesc}</p>
+                          <p className="mt-auto text-xs text-foreground/40">
+                            {p.techs.slice(0, 4).map((t) => t.name).join(" · ")}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {plainLinks.map(({ key, id }) => (
+                <Link
+                  key={id}
+                  href={withLocale(id === "about" ? "/about" : `/#${id}`, locale)}
+                  className={linkClass(activeSection === id)}
+                >
+                  {dict.header[key]}
+                </Link>
+              ))}
+          </nav>
+
+          <div className="col-start-3 flex items-center justify-end gap-5">
+            <div className="hidden md:block">
+              <LocaleSwitch variant="menu" />
+            </div>
+            <ThemeToggle />
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 shadow-sm transition-all duration-200 hover:border-zinc-300 hover:text-zinc-900 lg:hidden dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:hover:text-white"
+              type="button"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
               aria-label={dict.header.mobileMenuLabel}
+              className="relative -mr-2 flex h-9 w-9 items-center justify-center md:hidden"
             >
-              {isMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
+              <span
+                className={cn(
+                  "absolute h-px w-5 bg-foreground transition-transform duration-300",
+                  isMenuOpen ? "rotate-45" : "-translate-y-1",
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute h-px w-5 bg-foreground transition-transform duration-300",
+                  isMenuOpen ? "-rotate-45" : "translate-y-1",
+                )}
+              />
             </button>
           </div>
         </div>
-
-        <div
-          className={cn(
-            "lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out",
-            isMenuOpen
-              ? "max-h-[min(calc(100dvh-4.5rem),34rem)] opacity-100"
-              : "max-h-0 opacity-0 pointer-events-none",
-          )}
-        >
-          <div className="max-h-[min(calc(100dvh-4.5rem),34rem)] space-y-2 overflow-y-auto overscroll-contain border-t border-zinc-200 bg-white/95 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-white/10 dark:bg-black/85">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={withLocale(link.href, locale)}
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-between rounded-xl border border-transparent px-4 py-3 text-sm font-medium text-zinc-700 transition-all duration-200 hover:border-zinc-200 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:border-white/10 dark:hover:bg-white/5"
-              >
-                <span>{getNavLabel(link.key, locale)}</span>
-                <ChevronRight className="h-4 w-4 text-zinc-400" />
-              </Link>
-            ))}
-
-            <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/10 dark:bg-white/3">
-              <div className="mb-4 flex flex-wrap items-center gap-3">
-                <div className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white p-0.5 dark:border-white/10 dark:bg-white/5">
-                  <button
-                    type="button"
-                    onClick={() => switchLocale("tr")}
-                    className={cn(
-                      "inline-flex h-6 min-w-8 items-center justify-center rounded-lg px-2 text-[11px] font-semibold leading-none transition-all",
-                      locale === "tr"
-                        ? "bg-zinc-800/90 !text-white dark:bg-white dark:!text-zinc-900"
-                        : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
-                    )}
-                    aria-label={dict.common.language}
-                  >
-                    {dict.common.tr}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchLocale("en")}
-                    className={cn(
-                      "inline-flex h-6 min-w-8 items-center justify-center rounded-lg px-2 text-[11px] font-semibold leading-none transition-all",
-                      locale === "en"
-                        ? "bg-zinc-800/90 !text-white dark:bg-white dark:!text-zinc-900"
-                        : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200",
-                    )}
-                    aria-label={dict.common.language}
-                  >
-                    {dict.common.en}
-                  </button>
-                </div>
-                {brandSocialLinksHeader.map((link) => (
-                  <BrandSocialIconLink
-                    key={link.label}
-                    link={link}
-                    variant="headerMobile"
-                  />
-                ))}
-                <ThemeToggle className="ml-auto" />
-              </div>
-              <Button
-                asChild
-                className="h-10 w-full rounded-xl border-0 bg-linear-to-r from-blue-600 to-emerald-600 text-sm font-semibold text-white! hover:brightness-110"
-              >
-                <a
-                  href={withLocale("/#contact", locale)}
-                  className="text-white"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {getCtaLabel(locale, dict)}
-                </a>
-              </Button>
-            </div>
-          </div>
-        </div>
       </header>
+
+      {/* Mobile menu */}
+      <div
+        id="mobile-menu"
+        inert={!isMenuOpen}
+        className={cn(
+          "fixed inset-0 z-30 flex flex-col overflow-y-auto bg-background px-5 pb-8 pt-20 transition-opacity duration-300 sm:px-8 md:hidden",
+          isMenuOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      >
+        <div className="border-b border-foreground/10 pb-4">
+          <Link
+            href={withLocale("/projects", locale)}
+            onClick={() => setIsMenuOpen(false)}
+            className="block py-4 text-3xl font-medium tracking-tight text-foreground"
+          >
+            {dict.header.projects}
+          </Link>
+          <ul className="flex flex-col">
+            {menuProjects.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={withLocale(`/projects/${p.id}`, locale)}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex items-baseline justify-between py-2 text-base text-foreground/60"
+                >
+                  <span>{p.title}</span>
+                  <span className="text-xs tabular-nums text-foreground/35">{p.year}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {plainLinks.map(({ key, id }) => (
+          <Link
+            key={id}
+            href={withLocale(id === "about" ? "/about" : `/#${id}`, locale)}
+            onClick={() => setIsMenuOpen(false)}
+            className="block border-b border-foreground/10 py-4 text-3xl font-medium tracking-tight text-foreground"
+          >
+            {dict.header[key]}
+          </Link>
+        ))}
+        <div className="mt-auto flex flex-col items-center gap-4 pt-10">
+          <a
+            href="mailto:fatihemreyuce@gmail.com"
+            className="text-sm text-foreground/60 transition-colors hover:text-foreground"
+          >
+            fatihemreyuce@gmail.com
+          </a>
+          <LocaleSwitch variant="inline" />
+        </div>
+      </div>
 
       <div className="h-16" />
     </>

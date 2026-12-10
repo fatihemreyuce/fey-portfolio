@@ -11,10 +11,10 @@ import {
   Heart,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { AnimatedGradientText } from "@/components/magicui/animated-gradient-text";
-import { Meteors } from "@/components/magicui/meteors";
+import { AnimatedTitle } from "@/components/hero/HeroSection";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
+import { pickLocale } from "@/i18n/config";
 
 /* ─── data ──────────────────────────────────────────── */
 
@@ -37,7 +37,7 @@ const hobbies: Hobby[] = [
     description:
       "Mesai dışında da bir şeyler inşa etmeyi seviyorum. Açık kaynak projelere katkı sunmak, yeni framework'leri denemek ve kişisel araçlar geliştirmek benim için bir hobi.",
     icon: Code2,
-    accent: { from: "#3b82f6", to: "#06b6d4" },
+    accent: { from: "#3b82f6", to: "#3b82f6" },
     tags: ["Açık Kaynak", "Side Projects", "Yeni Teknoloji"],
     span: "lg",
   },
@@ -47,7 +47,7 @@ const hobbies: Hobby[] = [
     description:
       "Çoğunlukla pop, metal ve klasik rock dinliyorum; yanında lo-fi ve ambient de sık açıyorum.",
     icon: Music2,
-    accent: { from: "#ec4899", to: "#f97316" },
+    accent: { from: "#8b5cf6", to: "#8b5cf6" },
     tags: ["Pop", "Metal", "Klasik Rock", "Lo-fi", "Ambient"],
     span: "md",
   },
@@ -57,7 +57,7 @@ const hobbies: Hobby[] = [
     description:
       "Strateji, RPG ve MOBA türlerini seviyorum; hikaye odaklı yapımlara da ilgi duyuyorum. Oyunlardaki sistem tasarımları bazen yazılım mimarisine ilham veriyor.",
     icon: Gamepad2,
-    accent: { from: "#8b5cf6", to: "#3b82f6" },
+    accent: { from: "#f59e0b", to: "#f59e0b" },
     tags: ["Strateji", "RPG", "MOBA", "Hikayeli", "Indie"],
     span: "md",
   },
@@ -67,7 +67,7 @@ const hobbies: Hobby[] = [
     description:
       "Sokak fotoğrafçılığı ve manzara çekimi. Işığı ve kompozisyonu anlamak, UI tasarımına bakış açımı genişletiyor.",
     icon: Camera,
-    accent: { from: "#f59e0b", to: "#ef4444" },
+    accent: { from: "#14b8a6", to: "#14b8a6" },
     tags: ["Sokak", "Manzara", "Kompozisyon"],
     span: "md",
   },
@@ -77,7 +77,7 @@ const hobbies: Hobby[] = [
     description:
       "Teknik kitaplar, bilim-kurgu romanları ve psikoloji. Okumak düşünme biçimimi şekillendiriyor.",
     icon: BookOpen,
-    accent: { from: "#10b981", to: "#06b6d4" },
+    accent: { from: "#10b981", to: "#10b981" },
     tags: ["Bilim-Kurgu", "Teknik", "Psikoloji"],
     span: "md",
   },
@@ -87,7 +87,7 @@ const hobbies: Hobby[] = [
     description:
       "Düzenli egzersiz hem fiziksel hem zihinsel sağlık için. Uzun süreli kod seanslarının vazgeçilmez dengesi.",
     icon: Dumbbell,
-    accent: { from: "#14b8a6", to: "#84cc16" },
+    accent: { from: "#3b82f6", to: "#3b82f6" },
     tags: ["Koşu", "Ağırlık", "Yürüyüş"],
     span: "full",
   },
@@ -126,6 +126,24 @@ const EN_HOBBY_BY_ID: Record<VisualKind, Pick<Hobby, "title" | "description" | "
     description: "Regular exercise keeps both body and mind sharp. It balances long coding sessions.",
     tags: ["Running", "Weights", "Walking"],
   },
+};
+
+const DE_HOBBY_BY_ID: typeof EN_HOBBY_BY_ID = {
+  terminal: { title: "Programmieren", description: "Auch außerhalb der Arbeit baue ich gern Dinge: zu Open Source beitragen, neue Frameworks ausprobieren und eigene Werkzeuge entwickeln.", tags: ["Open Source", "Nebenprojekte", "Neue Technik"] },
+  equalizer: { title: "Musik", description: "Ich höre vor allem Pop, Metal und Classic Rock, oft auch Lo-Fi und Ambient.", tags: ["Pop", "Metal", "Classic Rock", "Lo-fi", "Ambient"] },
+  gaming: { title: "Gaming", description: "Ich mag Strategie, RPGs und MOBAs sowie Spiele mit starker Story. Spielsysteme inspirieren manchmal meine Softwarearchitektur.", tags: ["Strategie", "RPG", "MOBA", "Story", "Indie"] },
+  camera: { title: "Fotografie", description: "Street- und Landschaftsfotografie. Licht und Komposition zu verstehen erweitert meinen Blick auf UI-Design.", tags: ["Street", "Landschaft", "Komposition"] },
+  books: { title: "Bücher", description: "Fachbücher, Science-Fiction und Psychologie. Lesen prägt, wie ich denke.", tags: ["Sci-Fi", "Fachbücher", "Psychologie"] },
+  fitness: { title: "Sport", description: "Regelmäßiges Training hält Körper und Kopf fit und gleicht lange Coding-Sessions aus.", tags: ["Laufen", "Krafttraining", "Spazieren"] },
+};
+
+const JA_HOBBY_BY_ID: typeof EN_HOBBY_BY_ID = {
+  terminal: { title: "コーディング", description: "仕事以外でもものづくりが好きです。オープンソースへの貢献、新しいフレームワークの試用、自作ツールの開発を楽しんでいます。", tags: ["オープンソース", "個人開発", "新技術"] },
+  equalizer: { title: "音楽", description: "主にポップ、メタル、クラシックロックを聴きます。ローファイやアンビエントもよく流しています。", tags: ["ポップ", "メタル", "クラシックロック", "ローファイ", "アンビエント"] },
+  gaming: { title: "ゲーム", description: "ストラテジー、RPG、MOBA、そして物語重視の作品が好きです。ゲームの仕組みは時々、設計のヒントになります。", tags: ["ストラテジー", "RPG", "MOBA", "ストーリー", "インディー"] },
+  camera: { title: "写真", description: "ストリートと風景の撮影をしています。光と構図の理解は、UIデザインの視点も広げてくれます。", tags: ["ストリート", "風景", "構図"] },
+  books: { title: "読書", description: "技術書、SF小説、心理学を読みます。読書は考え方を形づくってくれます。", tags: ["SF", "技術書", "心理学"] },
+  fitness: { title: "運動", description: "定期的な運動は心と体の健康のために。長いコーディングとのバランスを取っています。", tags: ["ランニング", "筋トレ", "ウォーキング"] },
 };
 
 /* ─── Visual components ─────────────────────────────── */
@@ -212,7 +230,7 @@ function GamingVisual({ accent }: { accent: { from: string; to: string } }) {
           boxShadow:  `0 0 28px ${accent.from}40`,
         }}
       >
-        <Gamepad2 className="w-7 h-7 text-white" />
+        <Gamepad2 className="w-7 h-7 text-foreground" />
         {/* Ping dot */}
         <div
           className="absolute -top-1 -right-1 w-3 h-3 rounded-full"
@@ -230,7 +248,7 @@ function GamingVisual({ accent }: { accent: { from: string; to: string } }) {
         <div className="flex justify-between text-[9px] font-mono" style={{ color: accent.from }}>
           <span>LEVEL</span><span>42</span>
         </div>
-        <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+        <div className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
           <div
             className="h-full rounded-full w-[68%]"
             style={{ background: `linear-gradient(90deg, ${accent.from}, ${accent.to})`, boxShadow: `0 0 6px ${accent.from}70` }}
@@ -273,7 +291,7 @@ function CameraVisual({ accent }: { accent: { from: string; to: string } }) {
             border:     `1px solid ${accent.from}50`,
           }}
         >
-          <Camera className="w-5 h-5 text-white/80" />
+          <Camera className="w-5 h-5 text-foreground/80" />
         </div>
       </div>
     </div>
@@ -283,7 +301,7 @@ function CameraVisual({ accent }: { accent: { from: string; to: string } }) {
 function BooksVisual({ accent }: { accent: { from: string; to: string } }) {
   const books = [
     { w: 36, h: 52, color: accent.from, delay: "0s",    rotate: "-8deg"  },
-    { w: 40, h: 60, color: "#e4e4e7",   delay: "0.4s",  rotate: "0deg"   },
+    { w: 40, h: 60, color: "#94a3b8",   delay: "0.4s",  rotate: "0deg"   },
     { w: 34, h: 48, color: accent.to,   delay: "0.8s",  rotate: "6deg"   },
   ];
 
@@ -311,11 +329,13 @@ function BooksVisual({ accent }: { accent: { from: string; to: string } }) {
 }
 
 function FitnessVisual({ accent }: { accent: { from: string; to: string } }) {
+  const { locale } = useI18n();
+  const [run, lift, walk] = pickLocale(locale, ["Koşu", "Ağırlık", "Yürüyüş"], ["Running", "Weights", "Walking"], ["Laufen", "Kraft", "Gehen"], ["ラン", "筋トレ", "歩き"]);
   /* Three activity rings */
   const rings = [
     { r: 44, stroke: accent.from,  dash: "75%",  delay: "0s"   },
     { r: 34, stroke: accent.to,    dash: "88%",  delay: "0.2s" },
-    { r: 24, stroke: "#e4e4e7",    dash: "60%",  delay: "0.4s" },
+    { r: 24, stroke: "#94a3b8",    dash: "60%",  delay: "0.4s" },
   ];
 
   return (
@@ -361,15 +381,15 @@ function FitnessVisual({ accent }: { accent: { from: string; to: string } }) {
       {/* Stats */}
       <div className="space-y-2.5">
         {[
-          { label: "Koşu",    val: "75%", color: accent.from },
-          { label: "Ağırlık", val: "88%", color: accent.to   },
-          { label: "Yürüyüş", val: "60%", color: "#e4e4e7"   },
+          { label: run,       val: "75%", color: accent.from },
+          { label: lift, val: "88%", color: accent.to   },
+          { label: walk, val: "60%", color: "#94a3b8"   },
         ].map(({ label, val, color }) => (
           <div key={label} className="space-y-0.5">
             <div className="flex justify-between text-[10px]" style={{ color }}>
               <span>{label}</span><span>{val}</span>
             </div>
-            <div className="w-24 h-1 rounded-full bg-white/[0.07] overflow-hidden">
+            <div className="w-24 h-1 rounded-full bg-foreground/10 overflow-hidden">
               <div
                 className="h-full rounded-full"
                 style={{
@@ -431,52 +451,23 @@ function HobbyCard({ hobby }: { hobby: Hobby }) {
       onMouseMove={onMove}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={onLeave}
-      className="relative group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-md backdrop-blur-sm dark:border-white/[0.07] dark:bg-zinc-900/60 dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+      className="relative group flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-background"
       style={{
         transform:      `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(${hovered ? 1.02 : 1})`,
         transition:     hovered ? "transform 0.12s ease-out" : "transform 0.5s ease-out",
         transformStyle: "preserve-3d",
         ...(hovered
           ? {
-              boxShadow: `0 20px 60px ${hobby.accent.from}22, 0 0 0 1px ${hobby.accent.from}28`,
+              borderColor: `${hobby.accent.from}66`,
             }
           : {}),
       }}
     >
-      {/* Meteors on hover */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-        <Meteors number={4} />
-      </div>
-
-      {/* Hover tint */}
-      <div
-        className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background: `linear-gradient(135deg, ${hobby.accent.from}10, transparent 55%, ${hobby.accent.to}08)`,
-        }}
-      />
-
       {/* ── Visual header ── */}
       <div
-        className={cn("relative overflow-hidden shrink-0", visualH)}
-        style={{
-          background: `linear-gradient(135deg, ${hobby.accent.from}22, ${hobby.accent.to}12)`,
-        }}
+        className={cn("relative overflow-hidden shrink-0 border-b border-foreground/10", visualH)}
+        style={{ background: `${hobby.accent.from}0d` }}
       >
-        {/* Subtle grid */}
-        <div
-          className="absolute inset-0 opacity-[0.1]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)",
-            backgroundSize: "20px 20px",
-          }}
-        />
-        {/* Glow */}
-        <div
-          className="absolute -bottom-6 -right-6 w-32 h-32 rounded-full blur-2xl opacity-20 animate-glow-pulse"
-          style={{ background: hobby.accent.to }}
-        />
         {/* Animated visual */}
         <div className="relative z-10 w-full h-full">
           {visual}
@@ -490,36 +481,21 @@ function HobbyCard({ hobby }: { hobby: Hobby }) {
       >
         {/* Icon + title */}
         <div className="flex items-center gap-3">
-          <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
-            style={{
-              background: `linear-gradient(135deg, ${hobby.accent.from}35, ${hobby.accent.to}35)`,
-              boxShadow:  `0 0 12px ${hobby.accent.from}30`,
-            }}
-          >
-            <Icon className="h-4 w-4 !text-white" />
-          </div>
-          <h3
-            className="text-sm font-bold text-zinc-900 dark:text-white"
-            style={{ textShadow: `0 0 20px ${hobby.accent.from}40` }}
-          >
+          <Icon className="size-5 shrink-0" style={{ color: hobby.accent.from }} aria-hidden />
+          <h3 className="text-base font-semibold tracking-tight">
             {hobby.title}
           </h3>
         </div>
 
         {/* Description */}
-        <p className="flex-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p className="flex-1 text-sm leading-relaxed text-foreground/60">
           {hobby.description}
         </p>
 
         {/* Tags */}
         <div className="flex flex-wrap gap-1.5">
           {hobby.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] font-medium dark:border-white/[0.07] dark:bg-white/[0.04]"
-              style={{ color: hobby.accent.from }}
-            >
+            <span key={tag} className="rounded-md border border-foreground/10 px-2 py-0.5 text-[11px] font-medium text-foreground/60">
               {tag}
             </span>
           ))}
@@ -543,7 +519,6 @@ function HobbyCard({ hobby }: { hobby: Hobby }) {
 
 export function HobbiesSection() {
   const { locale } = useI18n();
-  const isEn = locale === "en";
   const ref               = useRef<HTMLElement>(null);
   const [visible, setVis] = useState(false);
 
@@ -559,59 +534,25 @@ export function HobbiesSection() {
   }, []);
 
   /* split into bento rows */
-  const localized = isEn ? hobbies.map((h) => ({ ...h, ...EN_HOBBY_BY_ID[h.id] })) : hobbies;
+  const translations = { tr: null, en: EN_HOBBY_BY_ID, de: DE_HOBBY_BY_ID, ja: JA_HOBBY_BY_ID }[locale];
+  const localized = translations ? hobbies.map((h) => ({ ...h, ...translations[h.id] })) : hobbies;
   const [coding, music, gaming, camera, books, fitness] = localized;
 
   return (
     <section
       ref={ref}
       id="hobbies"
-      className="relative py-24 overflow-hidden border-b border-zinc-200 dark:border-white/5"
+      className="relative scroll-mt-16 overflow-hidden border-b border-foreground/10 py-20"
     >
-      {/* ── Background ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
-        <div className="absolute top-1/3 left-1/3 w-[600px] h-[500px] rounded-full bg-pink-600/[0.04] blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full bg-amber-600/[0.03] blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #ec4899 1px, transparent 1px)",
-            backgroundSize:  "30px 30px",
-          }}
-        />
-        <Meteors number={14} symmetric />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl w-full px-5 sm:px-8">
 
         {/* ── Header ── */}
-        <div
-          className="text-center space-y-5 mb-14"
-          style={{
-            opacity:    visible ? 1 : 0,
-            transform:  visible ? "none" : "translateY(28px)",
-            transition: "opacity 0.6s ease, transform 0.6s ease",
-          }}
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-pink-500/20 bg-pink-500/10">
-            <Heart className="w-3.5 h-3.5 text-pink-400" />
-            <span className="text-xs font-semibold text-pink-400 tracking-[0.18em] uppercase">
-              {isEn ? "Hobbies" : "Hobiler"}
-            </span>
-          </div>
-
-          <h2 className="text-4xl sm:text-[2.75rem] font-bold leading-[1.15] tracking-tight">
-            <span className="text-zinc-900 dark:text-white">{isEn ? "Beyond the Screen" : "Ekrandan Uzakta"}</span>
-            <br />
-            <AnimatedGradientText className="text-4xl sm:text-[2.75rem] font-bold">
-              {isEn ? "What I Do" : "Ne Yapıyorum?"}
-            </AnimatedGradientText>
+        <div className={`mb-12 ${visible ? "" : "reveal-wait"}`}>
+          <h2 aria-label={pickLocale(locale, "Ekran Dışında", "Off Screen", "Abseits des Bildschirms", "画面の外で")} className="text-4xl font-semibold tracking-tight sm:text-5xl">
+            <AnimatedTitle text={pickLocale(locale, "Ekran Dışında", "Off Screen", "Abseits des Bildschirms", "画面の外で")} />
           </h2>
-
-          <p className="text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            {isEn
-              ? "Beyond software — music, games, photography, and movement."
-              : "Yazılımın ötesinde — müzik, oyun, fotoğraf ve hareketle geçen zamanlar."}
+          <p className="mt-4 max-w-xl leading-relaxed text-foreground/60">
+            {pickLocale(locale, "Yazılımın ötesinde müzik, oyun, fotoğraf ve hareketle geçen zamanlar.", "Beyond software: music, games, photography, and movement.", "Jenseits der Software: Musik, Spiele, Fotografie und Bewegung.", "ソフトウェア以外では、音楽、ゲーム、写真、運動を楽しんでいます。")}
           </p>
         </div>
 

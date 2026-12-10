@@ -15,6 +15,20 @@ type Dictionary = {
     contact: string;
     contactCta: string;
     mobileMenuLabel: string;
+    allProjects: string;
+    designPreview: string;
+  };
+  hero: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    hint: string;
+    openProject: string;
+    projectsCta: string;
+    contactCta: string;
+    listLabel: string;
+    platformLabel: string;
+    platforms: { web: string; mobile: string; desktop: string };
   };
   about: {
     badge: string;
@@ -46,7 +60,7 @@ type Dictionary = {
   };
 };
 
-export const dictionaries: Record<Locale, Dictionary> = {
+const base: Record<"tr" | "en", Dictionary> = {
   tr: {
     common: {
       language: "Dil",
@@ -62,6 +76,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
       contact: "İletişim",
       contactCta: "İletişime Geç",
       mobileMenuLabel: "Menüyü aç",
+      allProjects: "Tüm projeler",
+      designPreview: "Tasarım önizlemesi",
+    },
+    hero: {
+      eyebrow: "Fatih Emre Yüce",
+      title: "Fikirden yayına, ürünleri uçtan uca geliştiririm.",
+      body: "İstanbul'da yazılım mühendisliği okuyorum; CollbrAİ'de full-stack developer olarak çalışıyorum. Web, mobil ve masaüstü ürünler yapıyorum.",
+      hint: "Bir projenin ya da teknolojinin üstüne gel. Sürükleyip döndür.",
+      openProject: "Projeyi aç",
+      projectsCta: "Tüm projeler",
+      contactCta: "İletişime geç",
+      listLabel: "Projeler ve kullandığım teknolojiler",
+      platformLabel: "Platforma göre filtrele",
+      platforms: { web: "Web", mobile: "Mobil", desktop: "Masaüstü" },
     },
     about: {
       badge: "Frontend · Backend · Mobile Developer",
@@ -113,6 +141,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
       contact: "Contact",
       contactCta: "Contact Me",
       mobileMenuLabel: "Open menu",
+      allProjects: "All projects",
+      designPreview: "Design preview",
+    },
+    hero: {
+      eyebrow: "Fatih Emre Yüce",
+      title: "From idea to launch, I build products end to end.",
+      body: "I study software engineering in Istanbul and work as a full-stack developer at CollbrAİ. I build web, mobile and desktop products.",
+      hint: "Hover a project or a technology. Drag to rotate.",
+      openProject: "Open project",
+      projectsCta: "All projects",
+      contactCta: "Get in touch",
+      listLabel: "Projects and the technologies I used",
+      platformLabel: "Filter by platform",
+      platforms: { web: "Web", mobile: "Mobile", desktop: "Desktop" },
     },
     about: {
       badge: "Frontend · Backend · Mobile Developer",
@@ -148,5 +190,24 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cardFooter: "View all skills",
       discover: "Click a card to explore details",
     },
+  },
+};
+
+const { en } = base;
+
+/** de ve ja yalnızca ana sayfada kullanılan blokları çevirir; kalanı İngilizce gelir. */
+export const dictionaries: Record<Locale, Dictionary> = {
+  ...base,
+  de: {
+    ...en,
+    common: {"language": "Sprache", "tr": "TR", "en": "EN"},
+    header: {"about": "Über mich", "experience": "Erfahrung", "projects": "Projekte", "skills": "Kenntnisse", "hobbies": "Hobbys", "contact": "Kontakt", "contactCta": "Kontakt aufnehmen", "mobileMenuLabel": "Menü öffnen", "allProjects": "Alle Projekte", "designPreview": "Design-Vorschau"},
+    hero: {"eyebrow": "Fatih Emre Yüce", "title": "Von der Idee bis zum Launch baue ich Produkte komplett.", "body": "Ich studiere Softwaretechnik in Istanbul und arbeite als Full-Stack-Entwickler bei CollbrAİ. Ich baue Web-, Mobil- und Desktop-Produkte.", "hint": "Fahre über ein Projekt oder eine Technologie. Zum Drehen ziehen.", "openProject": "Projekt öffnen", "projectsCta": "Alle Projekte", "contactCta": "Kontakt aufnehmen", "listLabel": "Projekte und verwendete Technologien", "platformLabel": "Nach Plattform filtern", "platforms": {"web": "Web", "mobile": "Mobil", "desktop": "Desktop"}},
+  },
+  ja: {
+    ...en,
+    common: {"language": "言語", "tr": "TR", "en": "EN"},
+    header: {"about": "自己紹介", "experience": "経歴", "projects": "プロジェクト", "skills": "スキル", "hobbies": "趣味", "contact": "お問い合わせ", "contactCta": "お問い合わせ", "mobileMenuLabel": "メニューを開く", "allProjects": "すべてのプロジェクト", "designPreview": "デザインプレビュー"},
+    hero: {"eyebrow": "Fatih Emre Yüce", "title": "アイデアから公開まで、製品を一貫して開発します。", "body": "イスタンブールでソフトウェア工学を学びながら、CollbrAİでフルスタック開発者として働いています。Web、モバイル、デスクトップの製品を作っています。", "hint": "プロジェクトや技術にカーソルを合わせてください。ドラッグで回転できます。", "openProject": "プロジェクトを開く", "projectsCta": "すべてのプロジェクト", "contactCta": "お問い合わせ", "listLabel": "プロジェクトと使用した技術", "platformLabel": "プラットフォームで絞り込む", "platforms": {"web": "Web", "mobile": "モバイル", "desktop": "デスクトップ"}},
   },
 };
