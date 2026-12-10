@@ -1,8 +1,7 @@
 import { Header } from "@/components/Header";
-import { AboutSection } from "@/components/AboutSection";
-import { ExperienceSection } from "@/components/ExperienceSection";
-import { ProjectsSection } from "@/components/ProjectsSection";
-import { SkillsSection } from "@/components/SkillsSection";
+import { HeroSection } from "@/components/hero/HeroSection";
+import { JourneySection } from "@/components/journey/JourneySection";
+import { ProjectsMorph } from "@/components/hero/ProjectsMorph";
 import { HobbiesSection } from "@/components/HobbiesSection";
 import { FAQSection } from "@/components/FAQSection";
 import { ContactSection } from "@/components/ContactSection";
@@ -13,10 +12,9 @@ export default function Home() {
     <>
       <Header />
       <main className="flex flex-1 flex-col">
-        <AboutSection />
-        <ExperienceSection />
-        <ProjectsSection />
-        <SkillsSection />
+        <HeroSection />
+        <ProjectsMorph />
+        <JourneySection />
         <HobbiesSection />
         <FAQSection />
         <ContactSection />

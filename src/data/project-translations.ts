@@ -1,0 +1,7 @@
+import type { Locale } from "@/i18n/config";
+
+/** Proje kartlarındaki kısa açıklamaların Almanca ve Japoncası. */
+export const projectDesc: Partial<Record<Locale, Record<string, string>>> = {
+  de: {"patchway": "Eine Open-Source-IDE, die die Arbeit von KI-Coding-Agenten im Terminal sichtbar, prüfbar und rückgängig machbar macht.", "rovita": "Eine KI-gestützte Plattform zum Erstellen von Lebensläufen auf Türkisch und Englisch.", "tahminmetre": "Eine soziale, spielerische Mobile-App für Prognosen zu aktuellen Themen.", "kelepir": "Eine Web-Plattform zum Vergleich von Spielepreisen mit Favoriten und Preisalarmen.", "bridge": "Eine Mobile-App, mit der Familien Pflege, Medikamente, Termine, Aufgaben und Benachrichtigungen an einem Ort verwalten.", "coltsoft-panel": "Ein mandantenfähiges Verwaltungspanel für Bestand, Konten, Lager und Einkauf.", "fitness-app": "Eine Mobile-App mit Übungsbibliothek, Erfassung von Sätzen, Wiederholungen und Gewicht sowie Trainingsverlauf.", "aycicegi-spirali": "Eine Desktop-App, die Fibonacci-Folge, Goldenen Schnitt und Graphentheorie interaktiv visualisiert."},
+  ja: {"patchway": "ターミナルのAIコーディングエージェントの作業を、見える化・レビュー・取り消しできるオープンソースIDE。", "rovita": "AIを活用した、トルコ語と英語の履歴書作成プラットフォーム。", "tahminmetre": "時事の話題を予想して楽しむ、ソーシャルでゲーム性のあるモバイルアプリ。", "kelepir": "お気に入りと価格アラートを備えた、ゲーム価格比較Webサービス。", "bridge": "家族の介護、服薬、予定、タスク、通知をまとめて管理するモバイルアプリ。", "coltsoft-panel": "在庫、取引先、倉庫、購買を扱うマルチテナント型の管理パネル。", "fitness-app": "種目ライブラリ、セット・回数・重量の記録、トレーニング履歴を備えたモバイルアプリ。", "aycicegi-spirali": "フィボナッチ数列、黄金比、グラフ理論を対話的に可視化するデスクトップアプリ。"},
+};

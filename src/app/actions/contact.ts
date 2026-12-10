@@ -20,6 +20,13 @@ function escapeHtml(value: string) {
   })[character] ?? character);
 }
 
+const errors = {
+  tr: { fill: "Lütfen tüm alanları doldurun.", email: "Geçerli bir e-posta adresi girin.", short: "Mesaj en az 10 karakter olmalıdır.", long: "Lütfen alanlardaki karakter sınırlarına uyun.", failed: "Mesaj gönderilemedi. Lütfen daha sonra tekrar deneyin." },
+  en: { fill: "Please fill in all fields.", email: "Enter a valid email address.", short: "The message must be at least 10 characters.", long: "Please respect the character limits.", failed: "The message could not be sent. Please try again later." },
+  de: { fill: "Bitte fülle alle Felder aus.", email: "Gib eine gültige E-Mail-Adresse ein.", short: "Die Nachricht muss mindestens 10 Zeichen haben.", long: "Bitte beachte die Zeichenbegrenzungen.", failed: "Die Nachricht konnte nicht gesendet werden. Bitte versuche es später erneut." },
+  ja: { fill: "すべての項目を入力してください。", email: "正しいメールアドレスを入力してください。", short: "メッセージは10文字以上で入力してください。", long: "文字数の上限を守ってください。", failed: "送信できませんでした。しばらくしてからもう一度お試しください。" },
+};
+
 export async function sendContactEmail(
   _prev: ContactResult,
   formData: FormData,
@@ -30,12 +37,14 @@ export async function sendContactEmail(
   const message = (formData.get("message") as string | null)?.trim() ?? "";
   const website = (formData.get("website") as string | null)?.trim() ?? "";
 
+  const lang = formData.get("locale");
+  const t = errors[lang === "en" || lang === "de" || lang === "ja" ? lang : "tr"];
   if (website) return { success: true };
-  if (!name || !email || !subject || !message) return { success: false, error: "Lütfen tüm alanları doldurun." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false, error: "Geçerli bir e-posta adresi girin." };
-  if (message.length < 10) return { success: false, error: "Mesaj en az 10 karakter olmalıdır." };
+  if (!name || !email || !subject || !message) return { success: false, error: t.fill };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false, error: t.email };
+  if (message.length < 10) return { success: false, error: t.short };
   if (name.length > 100 || email.length > 254 || subject.length > 160 || message.length > 5000) {
-    return { success: false, error: "Lütfen alanlardaki karakter sınırlarına uyun." };
+    return { success: false, error: t.long };
   }
 
   try {
@@ -57,6 +66,6 @@ export async function sendContactEmail(
     });
     return { success: true };
   } catch {
-    return { success: false, error: "Mesaj gönderilemedi. Lütfen daha sonra tekrar deneyin." };
+    return { success: false, error: t.failed };
   }
 }

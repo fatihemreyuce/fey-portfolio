@@ -1,23 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (!mounted) {
-    return (
-      <span
-        className={cn("inline-flex h-9 w-9 shrink-0 rounded-lg border border-transparent", className)}
-        aria-hidden
-      />
-    );
+    return <span className={cn("inline-flex h-8 w-8 shrink-0", className)} aria-hidden />;
   }
 
   const isDark = resolvedTheme === "dark";
@@ -27,14 +24,12 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
-        "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
-        "dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:hover:border-blue-500/40 dark:hover:text-blue-400",
+        "inline-flex h-8 w-8 shrink-0 items-center justify-center text-foreground/55 transition-colors hover:text-foreground",
         className,
       )}
       aria-label={isDark ? "Açık temaya geç" : "Koyu temaya geç"}
     >
-      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {isDark ? <Sun className="h-4 w-4" strokeWidth={1.5} /> : <Moon className="h-4 w-4" strokeWidth={1.5} />}
     </button>
   );
 }

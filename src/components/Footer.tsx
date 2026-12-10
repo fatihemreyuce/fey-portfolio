@@ -1,414 +1,141 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { Code2, ArrowUp, Heart, Sparkles, ExternalLink } from "lucide-react";
-import { AnimatedGradientText } from "@/components/magicui/animated-gradient-text";
-import { Meteors } from "@/components/magicui/meteors";
-import { BrandSocialIconLink } from "@/components/BrandSocialIconLink";
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { brandSocialLinksFooter } from "@/data/brand-social-links";
-import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/I18nProvider";
+import { pickLocale } from "@/i18n/config";
 import { withLocale } from "@/i18n/withLocale";
-
-/* ─── Data ───────────────────────────────────────────── */
 
 const navColumns = [
   {
-    title: "Gezinti",
+    title: { tr: "Gezinti", en: "Navigation", de: "Navigation", ja: "ナビ" },
+    color: "#3b82f6",
     links: [
-      { label: "Hakkımda",  href: "/about"       },
-      { label: "Deneyim",   href: "/#experience" },
-      { label: "Projeler",  href: "/projects"    },
-      { label: "Beceriler", href: "/skills"      },
+      { tr: "Hakkımda", en: "About", de: "Über mich", ja: "自己紹介", href: "/about" },
+      { tr: "Deneyim", en: "Experience", de: "Erfahrung", ja: "経歴", href: "/#experience" },
+      { tr: "Projeler", en: "Projects", de: "Projekte", ja: "プロジェクト", href: "/projects" },
     ],
   },
   {
-    title: "Keşfet",
+    title: { tr: "Keşfet", en: "Explore", de: "Entdecken", ja: "その他" },
+    color: "#10b981",
     links: [
-      { label: "Hobiler",   href: "/hobbies"  },
-      { label: "SSS",       href: "/#faq"     },
-      { label: "İletişim",  href: "/#contact" },
+      { tr: "Hobiler", en: "Hobbies", de: "Hobbys", ja: "趣味", href: "/hobbies" },
+      { tr: "SSS", en: "FAQ", de: "FAQ", ja: "よくある質問", href: "/#faq" },
+      { tr: "İletişim", en: "Contact", de: "Kontakt", ja: "お問い合わせ", href: "/#contact" },
     ],
   },
 ];
 
 const stats = [
-  { value: "6+",   label: "Proje"      },
-  { value: "1+",   label: "Yıl Deneyim" },
-  { value: "10+",  label: "Teknoloji"  },
-  { value: "∞",    label: "Tutkuyla"   },
+  { value: "6+", tr: "Proje", en: "Projects", de: "Projekte", ja: "プロジェクト", color: "#14b8a6" },
+  { value: "1+", tr: "Yıl deneyim", en: "Years", de: "Jahre Erfahrung", ja: "年の経験", color: "#10b981" },
+  { value: "10+", tr: "Teknoloji", en: "Technologies", de: "Technologien", ja: "技術", color: "#f59e0b" },
+  { value: "∞", tr: "Tutkuyla", en: "Passion", de: "Leidenschaft", ja: "情熱", color: "#8b5cf6" },
 ];
 
-/* ─── 3D Tilt Logo Card ──────────────────────────────── */
+const socialColors: Record<string, string> = { GitHub: "#8b5cf6", LinkedIn: "#3b82f6", Twitter: "#14b8a6", Instagram: "#f59e0b" };
 
-function LogoCard() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [hov, setHov]   = useState(false);
-
-  const onMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const r = ref.current?.getBoundingClientRect();
-    if (!r) return;
-    setTilt({
-      x: ((e.clientY - (r.top  + r.height / 2)) / (r.height / 2)) * -10,
-      y: ((e.clientX - (r.left + r.width  / 2)) / (r.width  / 2)) *  10,
-    });
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => { setTilt({ x: 0, y: 0 }); setHov(false); }}
-      className="inline-block cursor-default"
-      style={{
-        transform:      `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-        transition:     hov ? "transform 0.1s ease-out" : "transform 0.5s ease-out",
-        transformStyle: "preserve-3d",
-      }}
-    >
-      <div className="flex items-center gap-3" style={{ transformStyle: "preserve-3d" }}>
-        {/* Icon cube */}
-        <div
-          className={cn(
-            "relative flex h-11 w-11 items-center justify-center rounded-xl border transition-all duration-300",
-            hov
-              ? "border-blue-400/60 bg-blue-500/20 shadow-[0_0_24px_rgba(59,130,246,0.4)]"
-              : "border-blue-500/30 bg-blue-500/10",
-          )}
-          style={{ transform: "translateZ(16px)" }}
-        >
-          {/* Inner glow ring */}
-          <div
-            className={cn(
-              "absolute inset-0 rounded-xl transition-opacity duration-300",
-              hov ? "opacity-100" : "opacity-0",
-            )}
-            style={{
-              background:
-                "radial-gradient(circle at 40% 35%, rgba(59,130,246,0.35) 0%, transparent 70%)",
-            }}
-          />
-          <Code2 className="h-6 w-6 text-blue-400 relative z-10" />
-          {/* Sparkle */}
-          {hov && (
-            <Sparkles
-              className="absolute -top-1.5 -right-1.5 h-3.5 w-3.5 text-blue-300 animate-pulse"
-            />
-          )}
-        </div>
-
-        {/* Text */}
-        <div style={{ transform: "translateZ(10px)" }}>
-          <AnimatedGradientText className="text-lg font-bold tracking-tight block">
-            Fatih Emre Yüce
-          </AnimatedGradientText>
-          <span className="text-[10px] text-zinc-500 tracking-[0.18em] uppercase">
-            Frontend Developer
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Stat Card (3D pop) ─────────────────────────────── */
-
-function StatCard({ value, label }: { value: string; label: string }) {
-  const [hov, setHov] = useState(false);
-  return (
-    <div
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
-      className="text-center px-4 py-3 rounded-xl border border-white/[0.06] bg-white/[0.02] cursor-default"
-      style={{
-        transform:  hov
-          ? "perspective(400px) translateZ(14px) scale(1.04)"
-          : "perspective(400px) translateZ(0px) scale(1)",
-        transition: "transform 0.25s ease, box-shadow 0.25s ease",
-        boxShadow:  hov ? "0 12px 32px rgba(59,130,246,0.15)" : "none",
-      }}
-    >
-      <AnimatedGradientText className="text-2xl font-bold block leading-none">
-        {value}
-      </AnimatedGradientText>
-      <span className="text-[10px] text-zinc-500 uppercase tracking-widest mt-1 block">
-        {label}
-      </span>
-    </div>
-  );
-}
-
-/* ─── Back-to-top 3D Button ──────────────────────────── */
-
-function BackToTop() {
-  const [hov, setHov]       = useState(false);
-  const [pressed, setPress] = useState(false);
-  const [visible, setVis]   = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setVis(window.scrollY > 300);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  return (
-    <button
-      aria-label="Yukarı çık"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => { setHov(false); setPress(false); }}
-      onMouseDown={() => setPress(true)}
-      onMouseUp={() => setPress(false)}
-      className={cn(
-        "group relative flex h-10 w-10 items-center justify-center rounded-xl border overflow-hidden transition-all duration-300",
-        hov
-          ? "border-blue-400/50 bg-blue-500/15"
-          : "border-white/[0.08] bg-white/[0.03]",
-        !visible && "opacity-0 pointer-events-none",
-      )}
-      style={{
-        transform:  pressed
-          ? "perspective(400px) translateZ(-4px) scale(0.94)"
-          : hov
-          ? "perspective(400px) rotateX(-10deg) translateZ(10px) scale(1.08)"
-          : "perspective(400px) rotateX(0deg) translateZ(0px) scale(1)",
-        transition: "transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease",
-        boxShadow:  hov ? "0 8px 24px rgba(59,130,246,0.3), 0 0 0 1px rgba(59,130,246,0.2)" : "none",
-      }}
-    >
-      {/* Inner sweep */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: hov
-            ? "radial-gradient(circle at 50% 20%, rgba(59,130,246,0.3) 0%, transparent 70%)"
-            : "transparent",
-          transition: "background 0.2s ease",
-        }}
-      />
-      <ArrowUp
-        className={cn(
-          "h-4 w-4 relative z-10 transition-all duration-200",
-          hov ? "text-blue-400 -translate-y-0.5" : "text-zinc-500",
-        )}
-      />
-    </button>
-  );
-}
-
-/* ─── Perspective Grid Floor ─────────────────────────── */
-
-function PerspectiveGrid() {
-  return (
-    <div
-      aria-hidden
-      className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none overflow-hidden"
-      style={{ perspective: "600px" }}
-    >
-      <div
-        className="absolute inset-x-0 bottom-0 h-full"
-        style={{
-          transform:       "rotateX(55deg)",
-          transformOrigin: "bottom center",
-          backgroundImage:
-            "linear-gradient(rgba(59,130,246,0.07) 1px,transparent 1px)," +
-            "linear-gradient(90deg,rgba(59,130,246,0.07) 1px,transparent 1px)",
-          backgroundSize: "40px 40px",
-          maskImage:
-            "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 80%)",
-        }}
-      />
-    </div>
-  );
-}
-
-/* ─── Floating Orbs ──────────────────────────────────── */
-
-function FloatingOrbs() {
-  return (
-    <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
-      <div
-        className="absolute w-64 h-64 rounded-full bg-blue-600/[0.04] blur-3xl animate-float"
-        style={{ top: "20%", left: "10%", animationDelay: "0s" }}
-      />
-      <div
-        className="absolute w-48 h-48 rounded-full bg-emerald-600/[0.04] blur-3xl animate-float"
-        style={{ top: "10%", right: "15%", animationDelay: "2s" }}
-      />
-      <div
-        className="absolute w-36 h-36 rounded-full bg-purple-600/[0.04] blur-2xl animate-float"
-        style={{ bottom: "30%", left: "40%", animationDelay: "1s" }}
-      />
-    </div>
-  );
-}
-
-/* ─── Footer ─────────────────────────────────────────── */
-
+/**
+ * İki temada da koyu: sayfanın bittiği yer açıkça görünsün.
+ * Renkler bilerek sabit (hex) yazıldı, tema sınıfları bunları değiştirmesin.
+ */
 export function Footer() {
   const { locale } = useI18n();
-  const isEn = locale === "en";
-  const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden bg-slate-100 dark:bg-[#050505]">
-
-      {/* ── Background layers ── */}
-      <FloatingOrbs />
-      <PerspectiveGrid />
-
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
-        <Meteors number={12} symmetric />
-        {/* Dot pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.018]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #60a5fa 1px, transparent 1px)",
-            backgroundSize:  "32px 32px",
-          }}
-        />
+    <footer className="bg-[#0f1424] text-[#f4f4f5]">
+      <div aria-hidden className="grid h-1.5 grid-cols-4">
+        {stats.map((s) => (
+          <span key={s.value} style={{ background: s.color }} />
+        ))}
       </div>
 
-      {/* ── Main content ── */}
-      <div className="relative z-10 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 border-b border-[#ffffff1f] py-12 md:flex-row md:items-center">
+          <p className="max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            {pickLocale(locale, "Aklında bir fikir mi var? Birlikte çalışalım.", "Got an idea? Let's work together.", "Du hast eine Idee? Lass uns zusammenarbeiten.", "アイデアはありますか？一緒に作りましょう。")}
+          </p>
+          <Link
+            href={withLocale("/#contact", locale)}
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#2563eb] px-6 py-3 text-sm font-semibold transition-colors hover:bg-[#1d4ed8]"
+          >
+            <span className="text-[#ffffff]">{pickLocale(locale, "İletişime geç", "Get in touch", "Kontakt aufnehmen", "お問い合わせ")}</span>
+            <ArrowRight className="size-4 text-[#ffffff] transition-transform group-hover:translate-x-1" aria-hidden />
+          </Link>
+        </div>
 
-        {/* ── Top section ── */}
-        <div className="pt-14 pb-10 grid md:grid-cols-3 gap-10 lg:gap-16">
-
-          {/* Brand column */}
-          <div className="md:col-span-1 space-y-5">
-            <LogoCard />
-
-            <p className="text-sm text-zinc-500 leading-relaxed max-w-xs">
-              {isEn
-                ? "A frontend developer who loves building beautiful, fast, and user-friendly interfaces."
-                : "Güzel, hızlı ve kullanıcı dostu arayüzler inşa etmeyi seven bir frontend geliştirici."}
+        <div className="grid gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
+          <div>
+            <p className="text-lg font-semibold">Fatih Emre Yüce</p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#b4bacb]">
+              {pickLocale(locale, "Güzel, hızlı ve kullanıcı dostu arayüzler inşa etmeyi seven bir frontend geliştirici.", "A frontend developer who loves building beautiful, fast, and user-friendly interfaces.", "Ein Frontend-Entwickler, der gern schöne, schnelle und benutzerfreundliche Oberflächen baut.", "美しく、速く、使いやすいUIを作るのが好きなフロントエンド開発者です。")}
             </p>
-
-            {/* Social icons */}
-            <div className="flex items-center gap-2">
-              {brandSocialLinksFooter.map((link) => (
-                <BrandSocialIconLink key={link.label} link={link} variant="footer" />
+            <div className="mt-5 flex gap-3">
+              {brandSocialLinksFooter.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex size-11 items-center justify-center rounded-full border transition-transform hover:-translate-y-1"
+                  style={{ background: `${socialColors[label]}26`, borderColor: `${socialColors[label]}80`, color: socialColors[label] }}
+                >
+                  <Icon className="size-5" />
+                </a>
               ))}
             </div>
-
-            {/* Availability badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/8">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-              </span>
-              <span className="text-[11px] text-emerald-400 font-medium">
-                {isEn ? "Open to new projects" : "Yeni projelere açık"}
-              </span>
-            </div>
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#34d399]">
+              <span aria-hidden className="size-2 rounded-full bg-[#34d399] motion-safe:animate-pulse" />
+              {pickLocale(locale, "Yeni projelere açık", "Open to new projects", "Offen für neue Projekte", "新しい案件を受付中")}
+            </p>
           </div>
 
-          {/* Nav columns */}
-          <div className="md:col-span-1 grid grid-cols-2 gap-6">
-            {navColumns.map((col) => (
-              <div key={col.title} className="space-y-4">
-                <h4 className="text-[11px] font-semibold text-zinc-400 tracking-[0.18em] uppercase">
-                  {isEn
-                    ? col.title === "Gezinti"
-                      ? "Navigation"
-                      : "Explore"
-                    : col.title}
+          <div className="grid grid-cols-2 gap-6">
+            {navColumns.map((column) => (
+              <nav key={column.title.en} aria-label={column.title[locale]}>
+                <h4 className="text-sm font-semibold" style={{ color: column.color }}>
+                  {column.title[locale]}
                 </h4>
-                <ul className="space-y-2.5">
-                  {col.links.map((link) => (
+                <ul className="mt-4 space-y-3">
+                  {column.links.map((link) => (
                     <li key={link.href}>
-                      <Link
-                        href={withLocale(link.href, locale)}
-                        className="group flex items-center gap-1.5 text-sm text-zinc-500 hover:text-white transition-colors duration-200"
-                      >
-                        <span
-                          className="h-px w-0 bg-gradient-to-r from-blue-400 to-emerald-400 transition-all duration-300 group-hover:w-3 rounded-full"
-                        />
-                        {isEn
-                          ? link.label === "Hakkımda"
-                            ? "About"
-                            : link.label === "Deneyim"
-                              ? "Experience"
-                              : link.label === "Projeler"
-                                ? "Projects"
-                                : link.label === "Beceriler"
-                                  ? "Skills"
-                                  : link.label === "Hobiler"
-                                    ? "Hobbies"
-                                    : link.label === "SSS"
-                                      ? "FAQ"
-                                      : "Contact"
-                          : link.label}
+                      <Link href={withLocale(link.href, locale)} className="text-[15px] text-[#d4d8e3] underline-offset-4 hover:text-[#ffffff] hover:underline">
+                        {link[locale]}
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </nav>
             ))}
           </div>
 
-          {/* Stats column */}
-          <div className="md:col-span-1 space-y-4">
-            <h4 className="text-[11px] font-semibold text-zinc-400 tracking-[0.18em] uppercase">
-              {isEn ? "By Numbers" : "Sayılarla"}
-            </h4>
-            <div className="grid grid-cols-2 gap-2.5">
-              {stats.map((s) => (
-                <StatCard key={s.label} {...s} />
-              ))}
-            </div>
-
-            {/* CTA */}
-            <a
-              href="/#contact"
-              className="group mt-2 flex items-center justify-between w-full px-4 py-3 rounded-xl border border-blue-500/20 bg-blue-500/[0.06] hover:bg-blue-500/10 hover:border-blue-500/40 transition-all duration-200"
-              style={{
-                transform: "perspective(400px) translateZ(0)",
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.transform =
-                  "perspective(400px) translateZ(6px)")
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.transform =
-                  "perspective(400px) translateZ(0)")
-              }
-            >
-              <span className="text-sm font-semibold text-blue-400">
-                {isEn ? "Let's work together" : "Birlikte çalışalım"}
-              </span>
-              <ExternalLink className="w-4 h-4 text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
-            </a>
-          </div>
+          <dl className="grid grid-cols-2 gap-3">
+            {stats.map((s) => (
+              <div key={s.value} className="flex flex-col-reverse rounded-2xl border p-4" style={{ background: `${s.color}1f`, borderColor: `${s.color}59` }}>
+                <dt className="mt-1 text-xs text-[#d4d8e3]">{s[locale]}</dt>
+                <dd className="text-2xl font-semibold leading-none" style={{ color: s.color }}>
+                  {s.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        {/* ── Divider ── */}
-        <div className="h-px bg-zinc-300/70 dark:bg-white/[0.05]" />
-
-        {/* ── Bottom bar ── */}
-        <div className="py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-
-          <p className="text-xs text-zinc-600 flex items-center gap-1.5 flex-wrap justify-center sm:justify-start">
-            <span>© {year}</span>
-            <AnimatedGradientText className="text-xs font-semibold">
-              Fatih Emre Yüce
-            </AnimatedGradientText>
-            <span>{isEn ? "· All rights reserved." : "· Tüm hakları saklıdır."}</span>
+        <div className="flex items-center justify-between gap-4 border-t border-[#ffffff1f] py-5 text-sm text-[#b4bacb]">
+          <p>
+            © {new Date().getFullYear()} Fatih Emre Yüce
           </p>
-
-          <div className="flex items-center gap-3">
-            <p className="text-xs text-zinc-600 flex items-center gap-1">
-              <span>{isEn ? "Built with Next.js" : "Next.js ile"}</span>
-              <Heart className="h-3 w-3 text-rose-500 animate-heartbeat inline-block" />
-              <span>{isEn ? "and love" : "yapıldı"}</span>
-            </p>
-            <BackToTop />
-          </div>
-
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex items-center gap-2 rounded-full border border-[#ffffff33] px-4 py-2 font-medium text-[#f4f4f5] transition-colors hover:border-[#ffffff99]"
+          >
+            {pickLocale(locale, "Yukarı çık", "Back to top", "Nach oben", "トップへ戻る")}
+            <ArrowUp className="size-4" aria-hidden />
+          </button>
         </div>
       </div>
     </footer>
